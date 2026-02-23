@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Efinsuite + Mobile Money — 2026 Gantt Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --border: #1e2329;
+    --ef-color: #00e5b4;
+    --mm-color: #ff6b35;
+    --gtm-color: #7b61ff;
+    --muted: #4a5568;
+    --text: #e2e8f0;
+    --text-dim: #718096;
+    --header-h: 52px;
+    --row-h: 36px;
+    --label-w: 260px;
+    --col-w: 72px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 32px;
+  }
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .gantt-wrapper {
+    overflow-x: auto;
+  }
+
+  .gantt {
+    display: grid;
+    grid-template-columns: var(--label-w) repeat(11, var(--col-w));
+    min-width: calc(var(--label-w) + 11 * var(--col-w));
+  }
+
+  /* Header row */
+  .gantt-header {
+    display: contents;
+  }
+
+  .gantt-header > div {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .gantt-header .col-label {
+    padding-left: 0;
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+
+  .gantt-header .month-label {
+    justify-content: center;
+    border-left: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* Section headers */
+  .section-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 0 8px 0;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Rows */
+  .gantt-row {
+    display: contents;
+  }
+
+  .gantt-row > div {
+    height: var(--row-h);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(30, 35, 41, 0.5);
+  }
+
+  .row-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    padding-right: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-label strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .cell {
+    border-left: 1px solid var(--border);
+    justify-content: center;
+    padding: 4px 3px;
+    position: relative;
+  }
+
+  .bar {
+    height: 20px;
+    border-radius: 3px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: opacity 0.15s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .bar:hover { opacity: 0.85; }
+
+  .bar.ef {
+    background: var(--ef-color);
+    color: #000;
+  }
+
+  .bar.mm {
+    background: var(--mm-color);
+    color: #fff;
+  }
+
+  .bar.gtm {
+    background: var(--gtm-color);
+    color: #fff;
+  }
+
+  .bar.ef-light {
+    background: rgba(0, 229, 180, 0.15);
+    color: var(--ef-color);
+    border: 1px solid rgba(0, 229, 180, 0.3);
+  }
+
+  .bar.mm-light {
+    background: rgba(255, 107, 53, 0.15);
+    color: var(--mm-color);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+  }
+
+  .bar.gtm-light {
+    background: rgba(123, 97, 255, 0.15);
+    color: var(--gtm-color);
+    border: 1px solid rgba(123, 97, 255, 0.3);
+  }
+
+  .bar.milestone {
+    background: transparent;
+    border: 1.5px solid;
+  }
+
+  .bar.milestone.ef {
+    background: transparent;
+    color: var(--ef-color);
+    border-color: var(--ef-color);
+  }
+
+  .bar.milestone.mm {
+    background: transparent;
+    color: var(--mm-color);
+    border-color: var(--mm-color);
+  }
+
+  .empty-cell {
+    /* no bar */
+  }
+
+  /* Tooltip */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e2329;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .kpi-strip {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+  }
+
+  .kpi-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  footer {
+    margin-top: 40px;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .now-line {
+    position: relative;
+  }
+  .now-line::before {
+    content: 'NOW';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    color: #fff;
+    background: #e53e3e;
+    padding: 1px 4px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+    z-index: 10;
+  }
+  .now-line .bar, .now-line .empty-cell {
+    border-left-color: #e53e3e !important;
+    border-left-width: 2px !important;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Efinsuite + Mobile Money — 2026 Roadmap</h1>
+  <p class="subtitle">Gantt Chart · Feb → Dec 2026</p>
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--ef-color)"></div>
+      Efinsuite
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--mm-color)"></div>
+      Mobile Money
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--gtm-color)"></div>
+      Go-To-Market
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:rgba(0,229,180,0.2); border:1px solid var(--ef-color)"></div>
+      Ongoing / Maintenance
+    </div>
+  </div>
+</header>
+
+<div class="gantt-wrapper">
+<div class="gantt">
+
+  <!-- HEADER -->
+  <div class="gantt-header">
+    <div class="col-label">Track / Milestone</div>
+    <div class="month-label">Feb</div>
+    <div class="month-label">Mar</div>
+    <div class="month-label now-line">Apr</div>
+    <div class="month-label">May</div>
+    <div class="month-label">Jun</div>
+    <div class="month-label">Jul</div>
+    <div class="month-label">Aug</div>
+    <div class="month-label">Sep</div>
+    <div class="month-label">Oct</div>
+    <div class="month-label">Nov</div>
+    <div class="month-label">Dec</div>
+  </div>
+
+  <!-- ===================== EFINSUITE ===================== -->
+  <div class="section-header">
+    <span class="section-title" style="color:var(--ef-color)">Efinsuite</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Infrastructure -->
+  <div class="gantt-row">
+    <div class="row-label"><strong>Supabase Migration V1</strong></div>
+    <div class="cell" data-tip="Complete migration + monitoring/backups live"><div class="bar ef milestone">✓ V1</div></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>AWS Migration V2 + Beta</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="AWS migration complete + beta release + rollback plan"><div class="bar ef milestone">✓ V2</div></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Onboarding Improvements</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="UX improvements to onboarding flow"><div class="bar ef">Active</div></div>
+    <div class="cell" data-tip="Feature iteration"><div class="bar ef-light">Iter.</div></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Performance + Stability</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="Performance improvements Jun–Aug"><div class="bar ef">Perf.</div></div>
+    <div class="cell" data-tip="Performance improvements"><div class="bar ef">Perf.</div></div>
+    <div class="cell" data-tip="Performance improvements"><div class="bar ef">Perf.</div></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Reliability + Scaling</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="Reliability + scaling Sep–Dec"><div class="bar ef">Scale</div></div>
+    <div class="cell" data-tip="Reliability + scaling"><div class="bar ef">Scale</div></div>
+    <div class="cell" data-tip="Reliability + scaling"><div class="bar ef">Scale</div></div>
+    <div class="cell" data-tip="Reliability + scaling"><div class="bar ef">Scale</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Weekly Releases (≥1/week)</strong></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+    <div class="cell"><div class="bar ef-light">·</div></div>
+  </div>
+
+  <!-- User targets -->
+  <div class="gantt-row">
+    <div class="row-label">Target Users (Efinsuite)</div>
+    <div class="cell" data-tip="50 users · 20 activated · ≥40% activation"><div class="bar ef-light" style="font-size:8px">50u</div></div>
+    <div class="cell" data-tip="100 users · 60 activated · ≥60% activation"><div class="bar ef-light" style="font-size:8px">100u</div></div>
+    <div class="cell" data-tip="1,000 users · 350 activated · ≥35% activation"><div class="bar ef-light" style="font-size:8px">1K</div></div>
+    <div class="cell" data-tip="10,000+ users · 3,000+ activated"><div class="bar ef" style="font-size:8px">10K+</div></div>
+    <div class="cell" data-tip="12,000+ users"><div class="bar ef" style="font-size:8px">12K+</div></div>
+    <div class="cell" data-tip="14,000+ users"><div class="bar ef" style="font-size:8px">14K+</div></div>
+    <div class="cell" data-tip="16,000+ users"><div class="bar ef" style="font-size:8px">16K+</div></div>
+    <div class="cell" data-tip="18,000+ users"><div class="bar ef" style="font-size:8px">18K+</div></div>
+    <div class="cell" data-tip="20,000+ users"><div class="bar ef" style="font-size:8px">20K+</div></div>
+    <div class="cell" data-tip="22,000+ users"><div class="bar ef" style="font-size:8px">22K+</div></div>
+    <div class="cell" data-tip="25,000+ users · 7,000+ activated"><div class="bar ef" style="font-size:8px">25K+</div></div>
+  </div>
+
+  <!-- ===================== MOBILE MONEY ===================== -->
+  <div class="section-header">
+    <span class="section-title" style="color:var(--mm-color)">Mobile Money</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>MVP Build Kickoff</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="Scope locked + architecture + prototype demo"><div class="bar mm milestone">Kick</div></div>
+    <div class="cell" data-tip="MVP feature-complete: wallet, tx history, KYC stub"><div class="bar mm">Build</div></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Soft Launch</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="Finalize + soft launch · 30 users · D14 ≥20%"><div class="bar mm milestone">🚀 Launch</div></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Improve + Scale</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="200 users · 100 activated · D30 ≥15% · Uptime ≥99.5%"><div class="bar mm">Scale</div></div>
+    <div class="cell" data-tip="1,500 users · 600 activated · D30 ≥18% · 3K+ tx/mo"><div class="bar mm">Scale</div></div>
+    <div class="cell" data-tip="10,000+ users · 3,000+ activated · 30K+ tx/mo"><div class="bar mm">Aggr.</div></div>
+    <div class="cell" data-tip="12,000+ users · D30 ≥22% · tx +20% MoM"><div class="bar mm">Rev.</div></div>
+    <div class="cell" data-tip="14,000+ users · D30 ≥22%"><div class="bar mm">Rev.</div></div>
+    <div class="cell" data-tip="16,000+ users · D30 ≥24%"><div class="bar mm">Rev.</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>KYC Integration</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="KYC stub in MVP"><div class="bar mm-light">Stub</div></div>
+    <div class="cell" data-tip="KYC finalized for launch"><div class="bar mm">Full</div></div>
+    <div class="cell"><div class="bar mm-light">Live</div></div>
+    <div class="cell"><div class="bar mm-light">Live</div></div>
+    <div class="cell"><div class="bar mm-light">Live</div></div>
+    <div class="cell"><div class="bar mm-light">Live</div></div>
+    <div class="cell"><div class="bar mm-light">Live</div></div>
+    <div class="cell"><div class="bar mm-light">Live</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Daily Reconciliation (100%)</strong></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+    <div class="cell"><div class="bar mm-light">·</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label">Target Users (Mobile Money)</div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell empty-cell"></div>
+    <div class="cell" data-tip="30 users · 10 activated"><div class="bar mm-light" style="font-size:8px">30u</div></div>
+    <div class="cell" data-tip="200 users · 100 activated"><div class="bar mm-light" style="font-size:8px">200u</div></div>
+    <div class="cell" data-tip="1,500 users"><div class="bar mm" style="font-size:8px">1.5K</div></div>
+    <div class="cell" data-tip="10,000+ users"><div class="bar mm" style="font-size:8px">10K+</div></div>
+    <div class="cell" data-tip="12,000+ users"><div class="bar mm" style="font-size:8px">12K+</div></div>
+    <div class="cell" data-tip="14,000+ users"><div class="bar mm" style="font-size:8px">14K+</div></div>
+    <div class="cell" data-tip="16,000+ users"><div class="bar mm" style="font-size:8px">16K+</div></div>
+  </div>
+
+  <!-- ===================== GTM ===================== -->
+  <div class="section-header">
+    <span class="section-title" style="color:var(--gtm-color)">Go-To-Market</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Content (4 LinkedIn posts/wk)</strong></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Outbound (300 emails/mo)</strong></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Demos/Calls (20/mo)</strong></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+    <div class="cell"><div class="bar gtm">Demo</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Grants (8–12/mo)</strong></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+  </div>
+
+  <div class="gantt-row">
+    <div class="row-label"><strong>Partnerships (8 mtgs/mo, 2 LOIs)</strong></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+    <div class="cell"><div class="bar gtm-light">·</div></div>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  Efinsuite + Mobile Money · 2026 KPI Roadmap · Hover bars for targets · ▶ Feb is current month
+</footer>
+
+</body>
+</html>
